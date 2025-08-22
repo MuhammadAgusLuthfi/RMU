@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Laporan Rekap Perbaikan Mesin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 15px 20px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .upload-section {
+            background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px dashed #667eea;
+        }
+
+        .upload-area {
+            text-align: center;
+            padding: 40px;
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            background: rgba(102, 126, 234, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-area.dragover {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: #764ba2;
+        }
+
+        .repair-form {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            outline: none;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn.danger {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+        }
+
+        .btn.success {
+            background: linear-gradient(135deg, #28a745, #218838);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .status-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .status-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .status-card.input {
+            border-left: 5px solid #ffc107;
+        }
+
+        .status-card.tms {
+            border-left: 5px solid #007bff;
+        }
+
+        .status-card.done {
+            border-left: 5px solid #28a745;
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .status-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .status-count {
+            background: #f8f9fa;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .machine-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .machine-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .machine-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .machine-tid {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .machine-info {
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .chart-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .chart-canvas {
+            max-width: 400px;
+            max-height: 400px;
+        }
+
+        .filters-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .repair-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .repair-table th,
+        .repair-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .repair-table th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+        }
+
+        .repair-table th:hover {
+            background: linear-gradient(135deg, #5a6fd8, #6a4190);
+        }
+
+        .repair-table th.sortable::after {
+            content: ' ↕️';
+            font-size: 12px;
+        }
+
+        .repair-table th.sort-asc::after {
+            content: ' ↑';
+        }
+
+        .repair-table th.sort-desc::after {
+            content: ' ↓';
+        }
+
+        .repair-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-badge.input {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-badge.tms {
+            background: #cce5ff;
+            color: #0066cc;
+        }
+
+        .status-badge.done {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .photo-upload {
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .photo-upload:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .photo-preview {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .photo-item {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-item .remove-photo {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: #667eea;
+            color: white;
+        }
+
+        .pagination button.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            border-left: 4px solid #28a745;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: all 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .auto-save-indicator {
+            display: inline-block;
+            color: #28a745;
+            font-size: 14px;
+            margin-left: 10px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .auto-save-indicator.show {
+            opacity: 1;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .connection-status {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .connection-status.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .connection-status.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        @media (max-width: 768px) {
+            .form-row, .filters-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+</head>
+<body>
+    <div class="connection-status" id="connectionStatus">🔄 Menghubungkan ke Firebase...</div>
+    
+    <div class="container">
+        <h1>🔧 Sistem Laporan Rekap Perbaikan Mesin</h1>
+        
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab(event, 'dashboard')">Dashboard</button>
+            <button class="tab-button" onclick="switchTab(event, 'upload')">Upload Data Mesin</button>
+            <button class="tab-button" onclick="switchTab(event, 'repair')">Input Perbaikan</button>
+            <button class="tab-button" onclick="switchTab(event, 'report')">Laporan Lengkap</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <!-- Chart Section -->
+            <div class="chart-container">
+                <h3 style="margin-bottom: 20px;">📊 Statistik Perbaikan Mesin</h3>
+                <div class="chart-wrapper">
+                    <div>
+                        <canvas id="pieChart" class="chart-canvas"></canvas>
+                    </div>
+                    <div>
+                        <canvas id="barChart" class="chart-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="status-card input">
+                    <div class="status-header">
+                        <div class="status-title">📝 INPUT</div>
+                        <div class="status-count" id="inputCount">0</div>
+                    </div>
+                    <div class="machine-list" id="inputList">
+                        <p style="color: #6c757d; text-align: center;">Belum ada mesin dengan status INPUT</p>
+                    </div>
+                </div>
+                
+                <div class="status-card tms">
+                    <div class="status-header">
+                        <div class="status-title">🔧 TMS (Dalam Perbaikan)</div>
+                        <div class="status-count" id="tmsCount">0</div>
+                    </div>
+                    <div class="machine-list" id="tmsList">
+                        <p style="color: #6c757d; text-align: center;">Belum ada mesin dengan status TMS</p>
+                    </div>
+                </div>
+                
+                <div class="status-card done">
+                    <div class="status-header">
+                        <div class="status-title">✅ DONE (Selesai)</div>
+                        <div class="status-count" id="doneCount">0</div>
+                    </div>
+                    <div class="machine-list" id="doneList">
+                        <p style="color: #6c757d; text-align: center;">Belum ada mesin dengan status DONE</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Tab -->
+        <div id="upload" class="tab-content">
+            <div class="upload-section">
+                <h2>📁 Upload Data Mesin</h2>
+                <p style="margin-bottom: 20px;">Upload file Excel dengan kolom: UKER, TID, MID, NAMA, ALAMAT, KOTA</p>
+                <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                    <div style="font-size: 48px; margin-bottom: 20px;">📁</div>
+                    <h3>Klik atau drag & drop file Excel di sini</h3>
+                    <p>Format yang didukung: .xlsx, .xls</p>
+                </div>
+                <input type="file" id="fileInput" accept=".xlsx,.xls" style="display: none;" onchange="handleFileUpload(event)">
+            </div>
+            
+            <div id="uploadStatus"></div>
+            
+            <div id="previewTable" style="display: none;">
+                <h3>Preview Data:</h3>
+                <div style="overflow-x: auto;">
+                    <table class="repair-table">
+                        <thead id="previewHeader"></thead>
+                        <tbody id="previewBody"></tbody>
+                    </table>
+                </div>
+                <button class="btn" onclick="confirmUpload()" style="margin-top: 20px;">Konfirmasi Upload Data</button>
+            </div>
+        </div>
+
+        <!-- Repair Input Tab -->
+        <div id="repair" class="tab-content">
+            <div class="repair-form">
+                <h2>🔧 Input Perbaikan Mesin</h2>
+                <div id="repairStatus"></div>
+                
+                <form id="repairForm">
+                    <div class="form-group">
+                        <label for="tidInput">TID Mesin *</label>
+                        <input type="text" id="tidInput" placeholder="Masukkan TID mesin" required>
+                        <span class="auto-save-indicator" id="autoSaveIndicator">💾 Tersimpan otomatis</span>
+                    </div>
+                    
+                    <div id="machineDetails" style="display: none;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>UKER</label>
+                                <input type="text" id="ukerDisplay" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>MID</label>
+                                <input type="text" id="midDisplay" readonly>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Nama Mesin</label>
+                            <input type="text" id="namaDisplay" readonly>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Alamat</label>
+                                <input type="text" id="alamatDisplay" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Kota</label>
+                                <input type="text" id="kotaDisplay" readonly>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="teknisiInput">Nama Teknisi *</label>
+                                <input type="text" id="teknisiInput" placeholder="Masukkan nama teknisi" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="biayaInput">Biaya Perbaikan (Rp)</label>
+                                <input type="number" id="biayaInput" placeholder="0" min="0">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="statusSelect">Status Perbaikan *</label>
+                            <select id="statusSelect" required>
+                                <option value="">Pilih Status</option>
+                                <option value="input">INPUT - Belum diproses</option>
+                                <option value="tms">TMS - Sedang diperbaiki</option>
+                                <option value="done">DONE - Selesai diperbaiki</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fotoInput">Foto Bukti Perbaikan</label>
+                            <div class="photo-upload" onclick="document.getElementById('fotoInput').click()">
+                                <div>📷</div>
+                                <p>Klik untuk upload foto</p>
+                            </div>
+                            <input type="file" id="fotoInput" accept="image/*" multiple style="display: none;" onchange="handlePhotoUpload(event)">
+                            <div id="photoPreview" class="photo-preview"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="keteranganInput">Keterangan</label>
+                            <textarea id="keteranganInput" rows="3" placeholder="Masukkan keterangan perbaikan (opsional)"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="tanggalInput">Tanggal Perbaikan</label>
+                            <input type="date" id="tanggalInput">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn">Simpan Perbaikan</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Report Tab -->
+        <div id="report" class="tab-content">
+            <h2>📊 Laporan Lengkap Perbaikan</h2>
+            
+            <!-- Filters Section -->
+            <div class="filters-section">
+                <h3 style="margin-bottom: 15px;">🔍 Filter & Pencarian</h3>
+                <div class="filters-grid">
+                    <div class="form-group">
+                        <label for="searchInput">Pencarian (TID, Nama, Teknisi)</label>
+                        <input type="text" id="searchInput" placeholder="Ketik untuk mencari...">
+                    </div>
+                    <div class="form-group">
+                        <label for="statusFilter">Filter Status</label>
+                        <select id="statusFilter">
+                            <option value="">Semua Status</option>
+                            <option value="input">INPUT</option>
+                            <option value="tms">TMS</option>
+                            <option value="done">DONE</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="kotaFilter">Filter Kota</label>
+                        <select id="kotaFilter">
+                            <option value="">Semua Kota</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tanggalFilter">Filter Tanggal</label>
+                        <input type="date" id="tanggalFilter">
+                    </div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <button class="btn" onclick="applyFilters()">🔍 Terapkan Filter</button>
+                    <button class="btn" onclick="clearFilters()" style="background: #6c757d;">🔄 Reset Filter</button>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <button class="btn success" onclick="exportToExcel()">📥 Export ke Excel</button>
+                <button class="btn danger" onclick="clearAllData()" style="margin-left: 10px;">🗑️ Hapus Semua Data</button>
+                <span style="margin-left: 20px; font-weight: 600;">Total: <span id="totalRecords">0</span> record</span>
+            </div>
+            
+            <div style="overflow-x: auto;">
+                <table class="repair-table">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-column="TID">TID</th>
+                            <th class="sortable" data-column="UKER">UKER</th>
+                            <th class="sortable" data-column="MID">MID</th>
+                            <th class="sortable" data-column="NAMA">Nama Mesin</th>
+                            <th class="sortable" data-column="ALAMAT">Alamat</th>
+                            <th class="sortable" data-column="KOTA">Kota</th>
+                            <th class="sortable" data-column="TEKNISI">Teknisi</th>
+                            <th class="sortable" data-column="STATUS">Status</th>
+                            <th class="sortable" data-column="BIAYA">Biaya</th>
+                            <th>Foto</th>
+                            <th class="sortable" data-column="KETERANGAN">Keterangan</th>
+                            <th class="sortable" data-column="TANGGAL">Tanggal</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportTableBody">
+                        <tr>
+                            <td colspan="13" style="text-align: center; color: #6c757d;">Belum ada data perbaikan</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBQhde-xxpvZSEqfKcjo7gPpZkLvUZ9H5w",
+            authDomain: "machine-repair-tracking.firebaseapp.com",
+            databaseURL: "https://machine-repair-tracking-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "machine-repair-tracking",
+            storageBucket: "machine-repair-tracking.firebasestorage.app",
+            messagingSenderId: "398623686528",
+            appId: "1:398623686528:web:789188ba3830cb544a0b65",
+            measurementId: "G-Y2RP31XSDJ"
+           
+        };
+
+        // Initialize Firebase (with fallback to local storage)
+        let database = null;
+        let isFirebaseConnected = false;
+        
+        try {
+            firebase.initializeApp(firebaseConfig);
+            database = firebase.database();
+            isFirebaseConnected = true;
+            updateConnectionStatus('connected');
+        } catch (error) {
+            console.log('Firebase not configured, using local storage');
+            updateConnectionStatus('disconnected');
+        }
+
+        // Data storage
+        let machineData = [];
+        let repairData = [];
+        let tempUploadData = [];
+        let uploadedPhotos = [];
+        let autoSaveTimer = null;
+        let currentSort = { column: null, direction: 'asc' };
+        let currentFilters = { search: '', status: '', kota: '', tanggal: '' };
+        let currentPage = 1;
+        let itemsPerPage = 10;
+
+        // Chart instances
+        let pieChart = null;
+        let barChart = null;
+
+        // Initialize with current date
+        document.getElementById('tanggalInput').value = new Date().toISOString().split('T')[0];
+
+        // Connection status
+        function updateConnectionStatus(status) {
+            const statusEl = document.getElementById('connectionStatus');
+            if (status === 'connected') {
+                statusEl.textContent = '🟢 Terhubung ke Firebase';
+                statusEl.className = 'connection-status connected';
+            } else {
+                statusEl.textContent = '🔴 Mode Offline';
+                statusEl.className = 'connection-status disconnected';
+            }
+            
+            setTimeout(() => {
+                statusEl.style.opacity = '0';
+                setTimeout(() => statusEl.style.display = 'none', 300);
+            }, 3000);
+        }
+
+        // Firebase data sync
+        function syncToFirebase(path, data) {
+            if (isFirebaseConnected && database) {
+                return database.ref(path).set(data);
+            }
+            return Promise.resolve();
+        }
+
+        function loadFromFirebase(path) {
+            if (isFirebaseConnected && database) {
+                return database.ref(path).once('value').then(snapshot => snapshot.val());
+            }
+            return Promise.resolve(null);
+        }
+
+        // Auto-save functionality
+        function showAutoSaveIndicator() {
+            const indicator = document.getElementById('autoSaveIndicator');
+            indicator.classList.add('show');
+            setTimeout(() => indicator.classList.remove('show'), 2000);
+        }
+
+        function autoSaveForm() {
+            const formData = {
+                tid: document.getElementById('tidInput').value,
+                teknisi: document.getElementById('teknisiInput').value,
+                biaya: document.getElementById('biayaInput').value,
+                status: document.getElementById('statusSelect').value,
+                keterangan: document.getElementById('keteranganInput').value,
+                tanggal: document.getElementById('tanggalInput').value
+            };
+            
+            localStorage.setItem('autoSaveData', JSON.stringify(formData));
+            showAutoSaveIndicator();
+            syncToFirebase('autoSave', formData);
+        }
+
+        function loadAutoSavedData() {
+            const saved = localStorage.getItem('autoSaveData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                document.getElementById('tidInput').value = data.tid || '';
+                document.getElementById('teknisiInput').value = data.teknisi || '';
+                document.getElementById('biayaInput').value = data.biaya || '';
+                document.getElementById('statusSelect').value = data.status || '';
+                document.getElementById('keteranganInput').value = data.keterangan || '';
+                document.getElementById('tanggalInput').value = data.tanggal || new Date().toISOString().split('T')[0];
+            }
+        }
+
+        // Photo upload handling
+        function handlePhotoUpload(event) {
+            const files = Array.from(event.target.files);
+            files.forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const photoData = {
+                            id: Date.now() + Math.random(),
+                            data: e.target.result,
+                            name: file.name
+                        };
+                        uploadedPhotos.push(photoData);
+                        updatePhotoPreview();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        function updatePhotoPreview() {
+            const preview = document.getElementById('photoPreview');
+            preview.innerHTML = uploadedPhotos.map(photo => `
+                <div class="photo-item">
+                    <img src="${photo.data}" alt="${photo.name}">
+                    <button class="remove-photo" onclick="removePhoto(${photo.id})">×</button>
+                </div>
+            `).join('');
+        }
+
+        function removePhoto(photoId) {
+            uploadedPhotos = uploadedPhotos.filter(photo => photo.id !== photoId);
+            updatePhotoPreview();
+        }
+
+        // Notification system
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span>${type === 'success' ? '✅' : '❌'}</span>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            setTimeout(() => notification.classList.add('show'), 100);
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+
+        // Tab switching
+        function switchTab(event, tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName === 'dashboard') {
+                updateDashboard();
+                updateCharts();
+            } else if (tabName === 'report') {
+                updateReportTable();
+                updateFilters();
+            }
+        }
+
+        // Charts
+        function initCharts() {
+            // Pie Chart
+            const pieCtx = document.getElementById('pieChart').getContext('2d');
+            pieChart = new Chart(pieCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['INPUT', 'TMS', 'DONE'],
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: ['#ffc107', '#007bff', '#28a745'],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Distribusi Status Perbaikan'
+                        },
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Bar Chart
+            const barCtx = document.getElementById('barChart').getContext('2d');
+            barChart = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['INPUT', 'TMS', 'DONE'],
+                    datasets: [{
+                        label: 'Jumlah Mesin',
+                        data: [0, 0, 0],
+                        backgroundColor: ['#ffc107', '#007bff', '#28a745'],
+                        borderWidth: 1,
+                        borderColor: ['#e0a800', '#0056b3', '#1e7e34']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Jumlah Mesin per Status'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateCharts() {
+            const stats = getStatusStatistics();
+            
+            // Update Pie Chart
+            pieChart.data.datasets[0].data = [stats.input, stats.tms, stats.done];
+            pieChart.update();
+
+            // Update Bar Chart
+            barChart.data.datasets[0].data = [stats.input, stats.tms, stats.done];
+            barChart.update();
+        }
+
+        // File upload handling
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+                    
+                    if (jsonData.length === 0) {
+                        showAlert('error', 'File Excel kosong atau tidak valid!');
+                        return;
+                    }
+                    
+                    // Validate required columns
+                    const requiredColumns = ['UKER', 'TID', 'MID', 'NAMA', 'ALAMAT', 'KOTA'];
+                    const firstRow = jsonData[0];
+                    const missingColumns = requiredColumns.filter(col => !(col in firstRow));
+                    
+                    if (missingColumns.length > 0) {
+                        showAlert('error', `Kolom yang hilang: ${missingColumns.join(', ')}`);
+                        return;
+                    }
+                    
+                    tempUploadData = jsonData;
+                    showPreview(jsonData);
+                    showAlert('success', `Berhasil membaca ${jsonData.length} baris data dari file Excel!`);
+                    
+                } catch (error) {
+                    showAlert('error', 'Error membaca file: ' + error.message);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function showPreview(data) {
+            const previewTable = document.getElementById('previewTable');
+            const previewHeader = document.getElementById('previewHeader');
+            const previewBody = document.getElementById('previewBody');
+            
+            // Show header
+            if (data.length > 0) {
+                const headers = Object.keys(data[0]);
+                previewHeader.innerHTML = `<tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>`;
+                
+                // Show first 5 rows
+                const previewRows = data.slice(0, 5);
+                previewBody.innerHTML = previewRows.map(row => 
+                    `<tr>${headers.map(h => `<td>${row[h] || ''}</td>`).join('')}</tr>`
+                ).join('');
+            }
+            
+            previewTable.style.display = 'block';
+        }
+
+        function confirmUpload() {
+            machineData = tempUploadData;
+            showAlert('success', `Data mesin berhasil diupload! Total: ${machineData.length} mesin`);
+            showNotification(`${machineData.length} data mesin berhasil diupload!`);
+            
+            // Sync to Firebase
+            syncToFirebase('machines', machineData);
+            
+            document.getElementById('previewTable').style.display = 'none';
+            document.getElementById('fileInput').value = '';
+            tempUploadData = [];
+            
+            updateFilters();
+        }
+
+        // Drag and drop functionality
+        const uploadArea = document.getElementById('uploadArea');
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('fileInput').files = files;
+                handleFileUpload({ target: { files: files } });
+            }
+        });
+
+        // TID search and auto-fill
+        document.getElementById('tidInput').addEventListener('input', function() {
+            const tid = this.value.trim();
+            const machineDetails = document.getElementById('machineDetails');
+            
+            // Auto-save
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(autoSaveForm, 1000);
+            
+            if (tid === '') {
+                machineDetails.style.display = 'none';
+                return;
+            }
+            
+            const machine = machineData.find(m => m.TID && m.TID.toString().toLowerCase() === tid.toLowerCase());
+            
+            if (machine) {
+                document.getElementById('ukerDisplay').value = machine.UKER || '';
+                document.getElementById('midDisplay').value = machine.MID || '';
+                document.getElementById('namaDisplay').value = machine.NAMA || '';
+                document.getElementById('alamatDisplay').value = machine.ALAMAT || '';
+                document.getElementById('kotaDisplay').value = machine.KOTA || '';
+                machineDetails.style.display = 'block';
+                showAlert('success', 'Data mesin ditemukan!');
+            } else if (machineData.length > 0) {
+                machineDetails.style.display = 'none';
+                showAlert('error', 'TID tidak ditemukan dalam database mesin!');
+            }
+        });
+
+        // Auto-save for all form inputs
+        ['teknisiInput', 'biayaInput', 'statusSelect', 'keteranganInput', 'tanggalInput'].forEach(id => {
+            document.getElementById(id).addEventListener('input', function() {
+                clearTimeout(autoSaveTimer);
+                autoSaveTimer = setTimeout(autoSaveForm, 1000);
+            });
+        });
+
+        // Repair form submission
+        document.getElementById('repairForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const tid = document.getElementById('tidInput').value.trim();
+            const teknisi = document.getElementById('teknisiInput').value.trim();
+            const biaya = document.getElementById('biayaInput').value;
+            const status = document.getElementById('statusSelect').value;
+            const keterangan = document.getElementById('keteranganInput').value.trim();
+            const tanggal = document.getElementById('tanggalInput').value;
+            
+            if (!tid || !status || !teknisi) {
+                showAlert('error', 'TID, Status, dan Nama Teknisi wajib diisi!');
+                return;
+            }
+            
+            const machine = machineData.find(m => m.TID && m.TID.toString().toLowerCase() === tid.toLowerCase());
+            
+            if (!machine) {
+                showAlert('error', 'TID tidak ditemukan dalam database mesin!');
+                return;
+            }
+            
+            // Check if repair already exists
+            const existingIndex = repairData.findIndex(r => r.TID === machine.TID);
+            const oldStatus = existingIndex >= 0 ? repairData[existingIndex].STATUS : null;
+            
+            const repairRecord = {
+                TID: machine.TID,
+                UKER: machine.UKER,
+                MID: machine.MID,
+                NAMA: machine.NAMA,
+                ALAMAT: machine.ALAMAT,
+                KOTA: machine.KOTA,
+                TEKNISI: teknisi,
+                STATUS: status,
+                BIAYA: biaya ? parseInt(biaya) : 0,
+                FOTO: uploadedPhotos.map(p => ({ id: p.id, data: p.data, name: p.name })),
+                KETERANGAN: keterangan,
+                TANGGAL: tanggal,
+                CREATED: new Date().toISOString(),
+                UPDATED: new Date().toISOString()
+            };
+            
+            if (existingIndex >= 0) {
+                repairRecord.CREATED = repairData[existingIndex].CREATED;
+                repairData[existingIndex] = repairRecord;
+                showAlert('success', 'Data perbaikan berhasil diperbarui!');
+                
+                // Show notification for status change
+                if (oldStatus !== status) {
+                    showNotification(`Status mesin ${machine.TID} berubah dari ${oldStatus.toUpperCase()} ke ${status.toUpperCase()}`);
+                }
+            } else {
+                repairData.push(repairRecord);
+                showAlert('success', 'Data perbaikan berhasil ditambahkan!');
+                showNotification(`Mesin ${machine.TID} ditambahkan dengan status ${status.toUpperCase()}`);
+            }
+            
+            // Sync to Firebase
+            syncToFirebase('repairs', repairData);
+            
+            // Clear auto-saved data
+            localStorage.removeItem('autoSaveData');
+            
+            // Reset form
+            this.reset();
+            document.getElementById('machineDetails').style.display = 'none';
+            document.getElementById('tanggalInput').value = new Date().toISOString().split('T')[0];
+            uploadedPhotos = [];
+            updatePhotoPreview();
+            
+            updateDashboard();
+            updateCharts();
+            updateReportTable();
+        });
+
+        // Dashboard updates
+        function updateDashboard() {
+            const stats = getStatusStatistics();
+            const inputData = repairData.filter(r => r.STATUS === 'input');
+            const tmsData = repairData.filter(r => r.STATUS === 'tms');
+            const doneData = repairData.filter(r => r.STATUS === 'done');
+            
+            // Update counts with percentages
+            document.getElementById('inputCount').innerHTML = `${stats.input} <small>(${stats.inputPercent}%)</small>`;
+            document.getElementById('tmsCount').innerHTML = `${stats.tms} <small>(${stats.tmsPercent}%)</small>`;
+            document.getElementById('doneCount').innerHTML = `${stats.done} <small>(${stats.donePercent}%)</small>`;
+            
+            // Update lists
+            updateStatusList('inputList', inputData);
+            updateStatusList('tmsList', tmsData);
+            updateStatusList('doneList', doneData);
+        }
+
+        function updateStatusList(listId, data) {
+            const list = document.getElementById(listId);
+            
+            if (data.length === 0) {
+                const statusName = listId.replace('List', '').toUpperCase();
+                list.innerHTML = `<p style="color: #6c757d; text-align: center;">Belum ada mesin dengan status ${statusName}</p>`;
+                return;
+            }
+            
+            list.innerHTML = data.map(item => `
+                <div class="machine-item">
+                    <div class="machine-tid">TID: ${item.TID}</div>
+                    <div class="machine-info">
+                        <strong>${item.NAMA}</strong><br>
+                        Teknisi: ${item.TEKNISI}<br>
+                        ${item.ALAMAT}, ${item.KOTA}<br>
+                        <small>Tanggal: ${item.TANGGAL || 'Tidak ada'}</small>
+                        ${item.BIAYA > 0 ? `<br><small>Biaya: Rp ${item.BIAYA.toLocaleString()}</small>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filters
+        function updateFilters() {
+            const kotaSet = new Set(repairData.map(r => r.KOTA).filter(Boolean));
+            const kotaFilter = document.getElementById('kotaFilter');
+            kotaFilter.innerHTML = '<option value="">Semua Kota</option>' + 
+                Array.from(kotaSet).map(kota => `<option value="${kota}">${kota}</option>`).join('');
+        }
+
+        function applyFilters() {
+            currentFilters = {
+                search: document.getElementById('searchInput').value.toLowerCase(),
+                status: document.getElementById('statusFilter').value,
+                kota: document.getElementById('kotaFilter').value,
+                tanggal: document.getElementById('tanggalFilter').value
+            };
+            currentPage = 1;
+            updateReportTable();
+        }
+
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('kotaFilter').value = '';
+            document.getElementById('tanggalFilter').value = '';
+            currentFilters = { search: '', status: '', kota: '', tanggal: '' };
+            currentPage = 1;
+            updateReportTable();
+        }
+
+        function getFilteredData() {
+            return repairData.filter(item => {
+                const matchSearch = !currentFilters.search || 
+                    item.TID.toLowerCase().includes(currentFilters.search) ||
+                    item.NAMA.toLowerCase().includes(currentFilters.search) ||
+                    (item.TEKNISI && item.TEKNISI.toLowerCase().includes(currentFilters.search)) ||
+                    (item.KETERANGAN && item.KETERANGAN.toLowerCase().includes(currentFilters.search));
+                
+                const matchStatus = !currentFilters.status || item.STATUS === currentFilters.status;
+                const matchKota = !currentFilters.kota || item.KOTA === currentFilters.kota;
+                const matchTanggal = !currentFilters.tanggal || item.TANGGAL === currentFilters.tanggal;
+                
+                return matchSearch && matchStatus && matchKota && matchTanggal;
+            });
+        }
+
+        // Sorting
+        function sortData(data, column, direction) {
+            return [...data].sort((a, b) => {
+                let aVal = a[column];
+                let bVal = b[column];
+                
+                // Handle different data types
+                if (column === 'BIAYA') {
+                    aVal = parseInt(aVal) || 0;
+                    bVal = parseInt(bVal) || 0;
+                } else if (column === 'TANGGAL') {
+                    aVal = new Date(aVal || '1970-01-01');
+                    bVal = new Date(bVal || '1970-01-01');
+                } else {
+                    aVal = (aVal || '').toString().toLowerCase();
+                    bVal = (bVal || '').toString().toLowerCase();
+                }
+                
+                if (aVal < bVal) return direction === 'asc' ? -1 : 1;
+                if (aVal > bVal) return direction === 'asc' ? 1 : -1;
+                return 0;
+            });
+        }
+
+        // Pagination
+        function getPaginatedData(data) {
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            return data.slice(startIndex, endIndex);
+        }
+
+        function updatePagination(totalItems) {
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+            const pagination = document.getElementById('pagination');
+            
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+            
+            let paginationHTML = `
+                <button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>‹ Prev</button>
+            `;
+            
+            // Page numbers
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, currentPage + 2);
+            
+            if (startPage > 1) {
+                paginationHTML += `<button onclick="changePage(1)">1</button>`;
+                if (startPage > 2) paginationHTML += `<span>...</span>`;
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                paginationHTML += `<button onclick="changePage(${i})" ${i === currentPage ? 'class="active"' : ''}>${i}</button>`;
+            }
+            
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) paginationHTML += `<span>...</span>`;
+                paginationHTML += `<button onclick="changePage(${totalPages})">${totalPages}</button>`;
+            }
+            
+            paginationHTML += `
+                <button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>Next ›</button>
+            `;
+            
+            pagination.innerHTML = paginationHTML;
+        }
+
+        function changePage(page) {
+            const filteredData = getFilteredData();
+            const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+            
+            if (page >= 1 && page <= totalPages) {
+                currentPage = page;
+                updateReportTable();
+            }
+        }
+
+        // Report table updates
+        function updateReportTable() {
+            let filteredData = getFilteredData();
+            
+            // Apply sorting
+            if (currentSort.column) {
+                filteredData = sortData(filteredData, currentSort.column, currentSort.direction);
+            }
+            
+            const paginatedData = getPaginatedData(filteredData);
+            const tbody = document.getElementById('reportTableBody');
+            
+            // Update total records
+            document.getElementById('totalRecords').textContent = filteredData.length;
+            
+            if (filteredData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="13" style="text-align: center; color: #6c757d;">Tidak ada data yang sesuai dengan filter</td></tr>';
+                updatePagination(0);
+                return;
+            }
+            
+            tbody.innerHTML = paginatedData.map((item, index) => {
+                const globalIndex = repairData.findIndex(r => r.TID === item.TID);
+                return `
+                    <tr>
+                        <td>${item.TID}</td>
+                        <td>${item.UKER}</td>
+                        <td>${item.MID}</td>
+                        <td>${item.NAMA}</td>
+                        <td>${item.ALAMAT}</td>
+                        <td>${item.KOTA}</td>
+                        <td>${item.TEKNISI || '-'}</td>
+                        <td><span class="status-badge ${item.STATUS}">${item.STATUS.toUpperCase()}</span></td>
+                        <td>${item.BIAYA > 0 ? 'Rp ' + item.BIAYA.toLocaleString() : '-'}</td>
+                        <td>${item.FOTO && item.FOTO.length > 0 ? `<button onclick="viewPhotos(${globalIndex})" class="btn" style="padding: 5px 10px; font-size: 12px;">📷 ${item.FOTO.length}</button>` : '-'}</td>
+                        <td>${item.KETERANGAN || '-'}</td>
+                        <td>${item.TANGGAL || '-'}</td>
+                        <td>
+                            <button onclick="editRepair(${globalIndex})" class="btn" style="background: #17a2b8; padding: 5px 10px; font-size: 12px; margin-right: 5px;">Edit</button>
+                            <button onclick="deleteRepair(${globalIndex})" class="btn danger" style="padding: 5px 10px; font-size: 12px;">Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            
+            updatePagination(filteredData.length);
+        }
+
+        // Table sorting event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.sortable').forEach(th => {
+                th.addEventListener('click', function() {
+                    const column = this.dataset.column;
+                    
+                    if (currentSort.column === column) {
+                        currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        currentSort.column = column;
+                        currentSort.direction = 'asc';
+                    }
+                    
+                    // Update visual indicators
+                    document.querySelectorAll('.sortable').forEach(header => {
+                        header.classList.remove('sort-asc', 'sort-desc');
+                    });
+                    this.classList.add(currentSort.direction === 'asc' ? 'sort-asc' : 'sort-desc');
+                    
+                    updateReportTable();
+                });
+            });
+        });
+
+        // Photo viewer
+        function viewPhotos(repairIndex) {
+            const repair = repairData[repairIndex];
+            if (!repair.FOTO || repair.FOTO.length === 0) return;
+            
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+                background: rgba(0,0,0,0.8); z-index: 2000; display: flex; 
+                align-items: center; justify-content: center; cursor: pointer;
+            `;
+            
+            const container = document.createElement('div');
+            container.style.cssText = `
+                background: white; padding: 20px; border-radius: 15px; 
+                max-width: 90%; max-height: 90%; overflow: auto; cursor: default;
+            `;
+            
+            container.innerHTML = `
+                <h3 style="margin-bottom: 15px;">Foto Perbaikan - TID: ${repair.TID}</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    ${repair.FOTO.map(photo => `
+                        <div style="text-align: center;">
+                            <img src="${photo.data}" style="width: 100%; max-width: 200px; height: 200px; object-fit: cover; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                            <p style="margin-top: 5px; font-size: 12px; color: #6c757d;">${photo.name}</p>
+                        </div>
+                    `).join('')}
+                </div>
+                <button onclick="this.closest('.modal').remove()" style="margin-top: 15px; background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Tutup</button>
+            `;
+            
+            container.onclick = (e) => e.stopPropagation();
+            modal.onclick = () => modal.remove();
+            modal.className = 'modal';
+            
+            modal.appendChild(container);
+            document.body.appendChild(modal);
+        }
+
+        function editRepair(index) {
+            const repair = repairData[index];
+            
+            // Switch to repair tab and fill form
+            document.querySelector('[onclick*="repair"]').click();
+            
+            setTimeout(() => {
+                document.getElementById('tidInput').value = repair.TID;
+                document.getElementById('tidInput').dispatchEvent(new Event('input'));
+                
+                setTimeout(() => {
+                    document.getElementById('teknisiInput').value = repair.TEKNISI || '';
+                    document.getElementById('biayaInput').value = repair.BIAYA || '';
+                    document.getElementById('statusSelect').value = repair.STATUS;
+                    document.getElementById('keteranganInput').value = repair.KETERANGAN || '';
+                    document.getElementById('tanggalInput').value = repair.TANGGAL || '';
+                    uploadedPhotos = repair.FOTO || [];
+                    updatePhotoPreview();
+                    
+                    showAlert('success', 'Data berhasil dimuat untuk diedit');
+                }, 500);
+            }, 100);
+        }
+
+        function deleteRepair(index) {
+            if (confirm('Yakin ingin menghapus data perbaikan ini?')) {
+                const deleted = repairData.splice(index, 1)[0];
+                syncToFirebase('repairs', repairData);
+                updateReportTable();
+                updateDashboard();
+                updateCharts();
+                showAlert('success', 'Data perbaikan berhasil dihapus!');
+                showNotification(`Data perbaikan mesin ${deleted.TID} telah dihapus`);
+            }
+        }
+
+        // Export to Excel
+        function exportToExcel() {
+            const filteredData = getFilteredData();
+            
+            if (filteredData.length === 0) {
+                showAlert('error', 'Tidak ada data untuk diekspor!');
+                return;
+            }
+            
+            // Prepare export data without photos (too large for Excel)
+            const exportData = filteredData.map(item => ({
+                TID: item.TID,
+                UKER: item.UKER,
+                MID: item.MID,
+                'Nama Mesin': item.NAMA,
+                Alamat: item.ALAMAT,
+                Kota: item.KOTA,
+                Teknisi: item.TEKNISI || '',
+                Status: item.STATUS.toUpperCase(),
+                'Biaya (Rp)': item.BIAYA || 0,
+                'Jumlah Foto': (item.FOTO && item.FOTO.length) || 0,
+                Keterangan: item.KETERANGAN || '',
+                Tanggal: item.TANGGAL || '',
+                'Dibuat': new Date(item.CREATED).toLocaleString('id-ID'),
+                'Diperbarui': new Date(item.UPDATED).toLocaleString('id-ID')
+            }));
+            
+            const ws = XLSX.utils.json_to_sheet(exportData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Laporan Perbaikan");
+            
+            const fileName = `Laporan_Perbaikan_${new Date().toISOString().split('T')[0]}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            
+            showAlert('success', 'Data berhasil diekspor ke Excel!');
+            showNotification(`${exportData.length} record berhasil diekspor`);
+        }
+
+        // Clear all data
+        function clearAllData() {
+            if (confirm('Yakin ingin menghapus SEMUA data? Aksi ini tidak dapat dibatalkan!')) {
+                machineData = [];
+                repairData = [];
+                uploadedPhotos = [];
+                
+                // Clear Firebase
+                if (isFirebaseConnected) {
+                    syncToFirebase('machines', []);
+                    syncToFirebase('repairs', []);
+                }
+                
+                // Clear local storage
+                localStorage.removeItem('autoSaveData');
+                
+                updateDashboard();
+                updateCharts();
+                updateReportTable();
+                updateFilters();
+                
+                showAlert('success', 'Semua data berhasil dihapus!');
+                showNotification('Semua data telah dihapus dari sistem');
+            }
+        }
+
+        // Alert system
+        function showAlert(type, message) {
+            const alertId = 'alert_' + Date.now();
+            const alertHtml = `
+                <div id="${alertId}" class="alert ${type}">
+                    ${message}
+                </div>
+            `;
+            
+            // Find current active tab content
+            const activeTab = document.querySelector('.tab-content.active');
+            const existingAlerts = activeTab.querySelectorAll('.alert');
+            
+            // Remove existing alerts
+            existingAlerts.forEach(alert => alert.remove());
+            
+            // Add new alert at the beginning of active tab
+            activeTab.insertAdjacentHTML('afterbegin', alertHtml);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                const alertElement = document.getElementById(alertId);
+                if (alertElement) {
+                    alertElement.style.transition = 'opacity 0.5s ease';
+                    alertElement.style.opacity = '0';
+                    setTimeout(() => alertElement.remove(), 500);
+                }
+            }, 5000);
+        }
+
+        // Real-time status statistics
+        function getStatusStatistics() {
+            const total = repairData.length;
+            const input = repairData.filter(r => r.STATUS === 'input').length;
+            const tms = repairData.filter(r => r.STATUS === 'tms').length;
+            const done = repairData.filter(r => r.STATUS === 'done').length;
+            
+            return {
+                total,
+                input,
+                tms,
+                done,
+                inputPercent: total > 0 ? Math.round((input / total) * 100) : 0,
+                tmsPercent: total > 0 ? Math.round((tms / total) * 100) : 0,
+                donePercent: total > 0 ? Math.round((done / total) * 100) : 0
+            };
+        }
+
+        // TID suggestions
+        function setupTIDSuggestions() {
+            const tidInput = document.getElementById('tidInput');
+            let suggestionsList = null;
+            
+            tidInput.addEventListener('input', function() {
+                const value = this.value.trim().toLowerCase();
+                
+                // Remove existing suggestions
+                if (suggestionsList) {
+                    suggestionsList.remove();
+                    suggestionsList = null;
+                }
+                
+                if (value === '' || machineData.length === 0) return;
+                
+                // Filter matching TIDs
+                const matches = machineData.filter(machine => 
+                    machine.TID && machine.TID.toString().toLowerCase().includes(value)
+                ).slice(0, 5);
+                
+                if (matches.length > 0) {
+                    suggestionsList = document.createElement('div');
+                    suggestionsList.style.cssText = `
+                        position: absolute;
+                        background: white;
+                        border: 1px solid #e9ecef;
+                        border-radius: 5px;
+                        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+                        z-index: 1000;
+                        max-height: 200px;
+                        overflow-y: auto;
+                        width: 100%;
+                    `;
+                    
+                    matches.forEach(machine => {
+                        const item = document.createElement('div');
+                        item.style.cssText = `
+                            padding: 10px;
+                            cursor: pointer;
+                            border-bottom: 1px solid #f8f9fa;
+                        `;
+                        item.innerHTML = `
+                            <strong>${machine.TID}</strong> - ${machine.NAMA}<br>
+                            <small style="color: #6c757d;">${machine.ALAMAT}, ${machine.KOTA}</small>
+                        `;
+                        
+                        item.addEventListener('click', () => {
+                            tidInput.value = machine.TID;
+                            tidInput.dispatchEvent(new Event('input'));
+                            suggestionsList.remove();
+                            suggestionsList = null;
+                        });
+                        
+                        item.addEventListener('mouseenter', () => {
+                            item.style.background = '#f8f9fa';
+                        });
+                        
+                        item.addEventListener('mouseleave', () => {
+                            item.style.background = 'white';
+                        });
+                        
+                        suggestionsList.appendChild(item);
+                    });
+                    
+                    // Position suggestions below input
+                    const inputContainer = tidInput.parentElement;
+                    inputContainer.style.position = 'relative';
+                    
+                    suggestionsList.style.position = 'absolute';
+                    suggestionsList.style.top = '100%';
+                    suggestionsList.style.left = '0';
+                    suggestionsList.style.right = '0';
+                    
+                    inputContainer.appendChild(suggestionsList);
+                }
+            });
+            
+            // Hide suggestions when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!tidInput.contains(e.target) && suggestionsList && !suggestionsList.contains(e.target)) {
+                    suggestionsList.remove();
+                    suggestionsList = null;
+                }
+            });
+        }
+
+        // Search filters event listeners
+        document.getElementById('searchInput').addEventListener('input', function() {
+            clearTimeout(this.searchTimer);
+            this.searchTimer = setTimeout(() => {
+                applyFilters();
+            }, 500);
+        });
+
+        ['statusFilter', 'kotaFilter', 'tanggalFilter'].forEach(id => {
+            document.getElementById(id).addEventListener('change', applyFilters);
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case '1':
+                        e.preventDefault();
+                        document.querySelector('[onclick*="dashboard"]').click();
+                        break;
+                    case '2':
+                        e.preventDefault();
+                        document.querySelector('[onclick*="upload"]').click();
+                        break;
+                    case '3':
+                        e.preventDefault();
+                        document.querySelector('[onclick*="repair"]').click();
+                        break;
+                    case '4':
+                        e.preventDefault();
+                        document.querySelector('[onclick*="report"]').click();
+                        break;
+                    case 's':
+                        e.preventDefault();
+                        if (document.getElementById('repair').classList.contains('active')) {
+                            document.getElementById('repairForm').dispatchEvent(new Event('submit'));
+                        } else if (document.getElementById('report').classList.contains('active')) {
+                            exportToExcel();
+                        }
+                        break;
+                    case 'f':
+                        e.preventDefault();
+                        if (document.getElementById('report').classList.contains('active')) {
+                            document.getElementById('searchInput').focus();
+                        }
+                        break;
+                }
+            }
+        });
+
+        // Load data from Firebase on startup
+        async function loadInitialData() {
+            try {
+                const [machines, repairs] = await Promise.all([
+                    loadFromFirebase('machines'),
+                    loadFromFirebase('repairs')
+                ]);
+                
+                if (machines) {
+                    machineData = machines;
+                    console.log(`Loaded ${machines.length} machines from Firebase`);
+                }
+                
+                if (repairs) {
+                    repairData = repairs;
+                    console.log(`Loaded ${repairs.length} repairs from Firebase`);
+                }
+                
+                updateDashboard();
+                updateCharts();
+                updateReportTable();
+                updateFilters();
+                
+                if (machines || repairs) {
+                    showNotification('Data berhasil dimuat dari Firebase');
+                }
+                
+            } catch (error) {
+                console.log('Could not load from Firebase:', error);
+            }
+        }
+
+        // Real-time Firebase listeners
+        function setupFirebaseListeners() {
+            if (!isFirebaseConnected) return;
+            
+            database.ref('repairs').on('child_changed', (snapshot) => {
+                const updated = snapshot.val();
+                const index = repairData.findIndex(r => r.TID === updated.TID);
+                if (index >= 0) {
+                    const oldStatus = repairData[index].STATUS;
+                    repairData[index] = updated;
+                    
+                    if (oldStatus !== updated.STATUS) {
+                        showNotification(`Status mesin ${updated.TID} diubah menjadi ${updated.STATUS.toUpperCase()}`);
+                    }
+                    
+                    updateDashboard();
+                    updateCharts();
+                    updateReportTable();
+                }
+            });
+            
+            database.ref('repairs').on('child_added', (snapshot) => {
+                const newRepair = snapshot.val();
+                if (!repairData.find(r => r.TID === newRepair.TID)) {
+                    repairData.push(newRepair);
+                    showNotification(`Mesin baru ${newRepair.TID} ditambahkan dengan status ${newRepair.STATUS.toUpperCase()}`);
+                    
+                    updateDashboard();
+                    updateCharts();
+                    updateReportTable();
+                }
+            });
+        }
+
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', function() {
+            initCharts();
+            setupTIDSuggestions();
+            loadAutoSavedData();
+            loadInitialData();
+            setupFirebaseListeners();
+            
+            // Update dashboard and charts initially
+            updateDashboard();
+            updateCharts();
+            updateReportTable();
+        });
+
+        // Sample data for testing (remove in production)
+        function loadSampleData() {
+            machineData = [
+                {
+                    UKER: 'UKER001',
+                    TID: 'T001',
+                    MID: 'M001',
+                    NAMA: 'ATM BCA Sudirman',
+                    ALAMAT: 'Jl. Sudirman No. 1',
+                    KOTA: 'Jakarta'
+                },
+                {
+                    UKER: 'UKER002',
+                    TID: 'T002',
+                    MID: 'M002',
+                    NAMA: 'ATM BCA Thamrin',
+                    ALAMAT: 'Jl. Thamrin No. 5',
+                    KOTA: 'Jakarta'
+                },
+                {
+                    UKER: 'UKER003',
+                    TID: 'T003',
+                    MID: 'M003',
+                    NAMA: 'ATM BCA Semarang',
+                    ALAMAT: 'Jl. Pahlawan No. 10',
+                    KOTA: 'Semarang'
+                }
+            ];
+            
+            repairData = [
+                {
+                    TID: 'T001',
+                    UKER: 'UKER001',
+                    MID: 'M001',
+                    NAMA: 'ATM BCA Sudirman',
+                    ALAMAT: 'Jl. Sudirman No. 1',
+                    KOTA: 'Jakarta',
+                    TEKNISI: 'Ahmad Yani',
+                    STATUS: 'input',
+                    BIAYA: 250000,
+                    FOTO: [],
+                    KETERANGAN: 'Kartu tersangkut',
+                    TANGGAL: '2025-08-20',
+                    CREATED: new Date().toISOString(),
+                    UPDATED: new Date().toISOString()
+                },
+                {
+                    TID: 'T002',
+                    UKER: 'UKER002',
+                    MID: 'M002',
+                    NAMA: 'ATM BCA Thamrin',
+                    ALAMAT: 'Jl. Thamrin No. 5',
+                    KOTA: 'Jakarta',
+                    TEKNISI: 'Budi Santoso',
+                    STATUS: 'tms',
+                    BIAYA: 500000,
+                    FOTO: [],
+                    KETERANGAN: 'Layar mati',
+                    TANGGAL: '2025-08-21',
+                    CREATED: new Date().toISOString(),
+                    UPDATED: new Date().toISOString()
+                }
+            ];
+            
+            updateDashboard();
+            updateCharts();
+            updateReportTable();
+            updateFilters();
+            
+            syncToFirebase('machines', machineData);
+            syncToFirebase('repairs', repairData);
+        }
+
+        // Uncomment the line below to load sample data for testing
+        // loadSampleData();
+
+        // Service worker for offline functionality (optional)
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(console.log);
+        }
+    </script>
+</body>
+</html>
